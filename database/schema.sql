@@ -37,3 +37,9 @@ CREATE TABLE ouvrage_categorie(
     id_categorie INTEGER REFERENCES categories(id) ON DELETE CASCADE,
     PRIMARY KEY (id_ouvrage, id_categorie)
 );
+
+CREATE TABLE utilisateurs(
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL
+);
