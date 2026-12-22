@@ -18,10 +18,6 @@
                 <h1 class="w-full text-lg font-bold text-blue-700">
                     MediathequeConnect
                 </h1>
-<!-- 
-                <p class="text-gray-500 mt-2">
-                    Connectez-vous à votre espace
-                </p> -->
             </div>
 
             <form action="" method="POST" class="space-y-5">
@@ -64,11 +60,6 @@
                 </button>
 
             </form>
-
-            <p class="text-center text-sm text-gray-400 mt-6">
-                Accès réservé au responsable.
-            </p>
-
         </div>
 
     </main>
