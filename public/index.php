@@ -5,9 +5,9 @@ require_once __DIR__ . '/../includes/header.php';
 
 ?>
 
-<!-- <main class="flex justify-center">
+<main class="flex justify-center">
     <h1>Bienvenue mohamed</h1>
-</main> -->
+</main>
 
 
 <!-- appeler footer avec php -->

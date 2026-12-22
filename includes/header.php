@@ -39,5 +39,3 @@
 
     </nav>
 </header>
-</body>
-</html>
