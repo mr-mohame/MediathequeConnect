@@ -6,7 +6,7 @@ CREATE TABLE adherents(
     telephone VARCHAR(50),
     date_inscription DATE,
     statut VARCHAR(50)
-    );
+);
 
 CREATE TABLE ouvrages(
     id SERIAL PRIMARY KEY,
