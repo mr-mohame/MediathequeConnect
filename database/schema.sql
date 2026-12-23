@@ -6,7 +6,7 @@ CREATE TABLE adherents(
     telephone VARCHAR(50),
     date_inscription DATE,
     statut VARCHAR(50)
-    );
+);
 
 CREATE TABLE ouvrages(
     id SERIAL PRIMARY KEY,
@@ -36,4 +36,11 @@ CREATE TABLE ouvrage_categorie(
     id_ouvrage INTEGER REFERENCES ouvrages(id) ON DELETE CASCADE,
     id_categorie INTEGER REFERENCES categories(id) ON DELETE CASCADE,
     PRIMARY KEY (id_ouvrage, id_categorie)
+);
+
+CREATE TABLE utilisateurs(
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    Email VARCHAR(100) UNIQUE,
+    password VARCHAR(255) NOT NULL
 );
