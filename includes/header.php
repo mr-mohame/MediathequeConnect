@@ -31,8 +31,8 @@
                 Prêts
             </a>
 
-            <a href="login.php" class="rounded-lg bg-blue-700 px-3 py-2 text-white hover:bg-blue-800">
-                Connexion
+            <a href="logout.php" class="rounded-lg bg-blue-700 px-3 py-2 text-white hover:bg-blue-800">
+                Deconnexion
             </a>
 
         </div>

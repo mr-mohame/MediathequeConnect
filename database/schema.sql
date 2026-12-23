@@ -41,5 +41,6 @@ CREATE TABLE ouvrage_categorie(
 CREATE TABLE utilisateurs(
     id SERIAL PRIMARY KEY,
     username VARCHAR(100) NOT NULL UNIQUE,
+    Email VARCHAR(100) UNIQUE,
     password VARCHAR(255) NOT NULL
 );
