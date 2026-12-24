@@ -50,31 +50,32 @@ $ouvr=[];
         <?= htmlspecialchars($error) ?>
     </p>
 <?php endif; ?>        
-
-    <h1 class="text-2xl font-bold text-gray-800 mb-6">
+  <div class="flex justify-between itemrs-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800 ">
         Catalogue des ouvrages
     </h1>
-
+    <a href="ajouter_ouvrage.php"
+           class="bg-blue-600 text-white px-4 py-2 rounded-lg">
+            Ajouter
+    </a>
+ </div>
     <!-- Barre de recherche -->
     <form method="GET" class="w-full flex flex-col sm:flex-row gap-3 mb-6">
 
         <input
             type="search"
             name="search"
+            value="<?= htmlspecialchars($_GET['search'] ?? '') ?>"
             placeholder="Rechercher un ouvrage..."
-            class="w-full min-w-0 flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
+            class="w-full min-w-0 flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ">
 
-        <button
-            type="submit"
-            class="w-full sm:w-auto px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-        >
+        <button type="submit" class="w-full sm:w-auto px-6 py-3 bg-blue-600 text-white rounded-lg cursor-pointer">
             Rechercher
         </button>
 
     </form>
 
-    <!-- Tableau -->
+    <!-- tableau -->
     <div class="w-full overflow-x-auto rounded-lg shadow bg-white">
 
         <table class="w-full min-w-[700px] text-sm text-left">
@@ -87,6 +88,7 @@ $ouvr=[];
                     <th class="px-4 py-4">ISBN</th>
                     <th class="px-4 py-4">Année</th>
                     <th class="px-4 py-4">Exemplaires</th>
+                    <th class="p-3">Actions</th>
                 </tr>
             </thead>
 
@@ -119,6 +121,16 @@ $ouvr=[];
 
                         <td class="px-4 py-3">
                             <?= $ouvrages['nomber_exemplaires'] ?>
+                        </td>
+                        <!--  -->
+                        <td>
+                            <a href="ouvrages.php?action=modifier&id=<?=$ouvrages['id']?>"
+                            class="text-blue-500 px-3 py-1"> Modifier
+                            </a>
+
+                            <a href="ouvrages.php?action=supprimer&id=<?=$ouvrages['id']?>"
+                            class="text-red-500 px-3 py-1"> Supprimer
+                            </a>
                         </td>
                     </tr>  
                 <?php endforeach; ?>      
