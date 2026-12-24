@@ -10,14 +10,56 @@ if (!isset($_SESSION['username'])) {
 // connixion avec la base de donne 
 require_once __DIR__ . '/../config/database.php';
 
-// header
-require_once __DIR__ . '/../includes/header.php';
-
 // prour stock error
 $error = '';
 $ouvr=[];
-    $search = trim($_GET['search'] ?? '');
+// recuper les action d'id
+$action = $_GET['action'] ?? 'afficher';
+$id = $_GET['id'] ?? NULL;
 
+// traitment Post (ajouter)
+if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['ajouter'])){
+
+$titre = trim($_POST['titre'] ?? '');
+$auteur = trim($_POST['auteur'] ?? '');
+$isbn = trim($_POST['isbn'] ?? '');
+$annee_publication = trim($_POST['annee_publication'] ?? '');   
+$nomber_exemplaires = trim($_POST['nomber_exemplaires'] ?? ''); 
+if($titre=== '' || $auteur=== ''|| 
+   $isbn=== ''|| $annee_publication=== ''|| 
+   $nomber_exemplaires===''){
+
+    $error = 'remplair tous les champs';
+
+}else if(filter_var($annee_publication, FILTER_VALIDATE_INT) !== false && 
+   filter_var($nomber_exemplaires, FILTER_VALIDATE_INT) !== false && 
+              (int)$nomber_exemplaires < 0){
+    $error = "Année ou nombre d’exemplaires invalide.";
+}else{
+    $sql= 'INSERT INTO ouvrages (titre, auteur, isbn, annee_publication, nomber_exemplaires)
+    VALUES (:titre, :auteur, :isbn, :annee_publication, :nomber_exemplaires)';
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        'titre' => $titre,
+        'auteur' => $auteur,
+        'isbn' => $isbn,
+        'annee_publication' => $annee_publication,
+        'nomber_exemplaires' => $nomber_exemplaires
+    ]);
+    header('Location: ouvrages.php');
+    exit;
+}
+}
+// msg de succes
+if(isset($_GET['success']) && $_GET['success'] === 'ajout'){
+    $success = "ouvrage ajoute avec succes";
+}else{
+    $success = '';
+}
+
+
+
+    $search = trim($_GET['search'] ?? '');
 
     // 
     if($search === ''){
@@ -39,42 +81,52 @@ $ouvr=[];
         $error = "aucun ouvrage trouve avec ce nom.";
     }
 
-
+// header
+require_once __DIR__ . '/../includes/header.php';
 ?>
-
+<!-- ================================================================= -->
 <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
 <!-- afficher le msg erreur cest ne trouve pas des ouvrage  -->
- <?php if($error !== ''): ?>
+ <!-- <?php if($error !== ''): ?>
     <p class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
         <?= htmlspecialchars($error) ?>
     </p>
-<?php endif; ?>        
+<?php endif; ?>   -->
 
-    <h1 class="text-2xl font-bold text-gray-800 mb-6">
+<!-- afficher le msg succes  -->
+ <?php if($success !== ''): ?>
+    <p class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
+        <?= htmlspecialchars($success) ?>
+    </p>
+<?php endif; ?>    
+
+  <div class="flex justify-between itemrs-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800 ">
         Catalogue des ouvrages
     </h1>
-
+    <button type="button"
+           class="bg-blue-600 text-white px-4 py-2 rounded-lg" id="ajouter-ouvrage"> 
+            Ajouter
+ </button>
+ </div>
+ <!-- ================================================================= -->
     <!-- Barre de recherche -->
     <form method="GET" class="w-full flex flex-col sm:flex-row gap-3 mb-6">
 
         <input
             type="search"
             name="search"
+            value="<?= htmlspecialchars($_GET['search'] ?? '') ?>"
             placeholder="Rechercher un ouvrage..."
-            class="w-full min-w-0 flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
+            class="w-full min-w-0 flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ">
 
-        <button
-            type="submit"
-            class="w-full sm:w-auto px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-        >
+        <button type="submit" class="w-full sm:w-auto px-6 py-3 bg-blue-600 text-white rounded-lg cursor-pointer">
             Rechercher
         </button>
 
     </form>
-
-    <!-- Tableau -->
+<!-- ================================================================= -->
+    <!-- tableau -->
     <div class="w-full overflow-x-auto rounded-lg shadow bg-white">
 
         <table class="w-full min-w-[700px] text-sm text-left">
@@ -87,6 +139,7 @@ $ouvr=[];
                     <th class="px-4 py-4">ISBN</th>
                     <th class="px-4 py-4">Année</th>
                     <th class="px-4 py-4">Exemplaires</th>
+                    <th class="p-3">Actions</th>
                 </tr>
             </thead>
 
@@ -120,6 +173,16 @@ $ouvr=[];
                         <td class="px-4 py-3">
                             <?= $ouvrages['nomber_exemplaires'] ?>
                         </td>
+                        <!--  -->
+                        <td>
+                            <a href="ouvrages.php?action=modifier&id=<?=$ouvrages['id']?>"
+                            class="text-blue-500 px-3 py-1"> Modifier
+                            </a>
+
+                            <a href="ouvrages.php?action=supprimer&id=<?=$ouvrages['id']?>"
+                            class="text-red-500 px-3 py-1"> Supprimer
+                            </a>
+                        </td>
                     </tr>  
                 <?php endforeach; ?>      
                         
@@ -129,9 +192,94 @@ $ouvr=[];
         </table>
 
     </div>
+<!-- ================================================================= -->
+    <!-- popup ajouter -->
+<div id="formul_ajouter" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+
+    <div class="bg-white w-full max-w-lg p-6 rounded-lg">
+
+        <h2 class="text-xl font-bold mb-5">
+            Ajouter un ouvrage
+        </h2>
+
+        <form method="POST" action="ouvrages.php">
+            <?php if ($error !== ''): ?>
+        <p class="text-red-600 text-sm mb-3">
+            <?= htmlspecialchars($error) ?>
+        </p>
+    <?php endif; ?>
+
+            <div class="mb-3">
+                <label class="block mb-1">Titre</label>
+                <input type="text" name="titre" 
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-3">
+                <label class="block mb-1">Auteur</label>
+                <input type="text" name="auteur" 
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-3">
+                <label class="block mb-1">ISBN</label>
+                <input type="text" name="isbn" 
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-3">
+                <label class="block mb-1">Année de publication</label>
+                <input type="number" name="annee_publication" 
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-5">
+                <label class="block mb-1">Nombre d'exemplaires</label>
+                <input type="number" name="nomber_exemplaires" 
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button type="button"
+                    class="bg-gray-300 px-4 py-2 rounded" id="annuler">
+                    Annuler
+                </button>
+
+                <button type="submit" name="ajouter"
+                    class="bg-blue-600 text-white px-4 py-2 rounded">
+                    Ajouter
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+<!-- ================================================================= -->
 
 </main>
+<!-- ================================================================= -->
+<!-- javascript -->
+ <script>
+    const ajouter = document.getElementById('ajouter-ouvrage');
+    const popup = document.getElementById('formul_ajouter')
+    const annuler = document.getElementById('annuler')
+    <?php if ($error !== ''): ?>
+    popup.classList.remove('hidden');
+<?php endif; ?>
+    ajouter.addEventListener('click', ()=> {
+        popup.classList.remove('hidden');
 
+
+
+    });
+    annuler.addEventListener('click', ()=>{
+        popup.classList.add('hidden');
+
+    });
+
+    
+ </script>
 
 
 
