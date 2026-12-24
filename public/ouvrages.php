@@ -13,10 +13,15 @@ require_once __DIR__ . '/../config/database.php';
 // header
 require_once __DIR__ . '/../includes/header.php';
 
+// recuper les action d'id
+$action = $_GET['action'] ?? 'afficher';
+$id = $_GET['id'] ?? NULL;
+
 // prour stock error
 $error = '';
 $ouvr=[];
     $search = trim($_GET['search'] ?? '');
+
 
 
     // 
@@ -41,9 +46,8 @@ $ouvr=[];
 
 
 ?>
-
+<!-- ================================================================= -->
 <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
 <!-- afficher le msg erreur cest ne trouve pas des ouvrage  -->
  <?php if($error !== ''): ?>
     <p class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
@@ -54,11 +58,12 @@ $ouvr=[];
     <h1 class="text-2xl font-bold text-gray-800 ">
         Catalogue des ouvrages
     </h1>
-    <a href="ajouter_ouvrage.php"
-           class="bg-blue-600 text-white px-4 py-2 rounded-lg">
+    <button type="button"
+           class="bg-blue-600 text-white px-4 py-2 rounded-lg" id="ajouter-ouvrage"> 
             Ajouter
-    </a>
+ </button>
  </div>
+ <!-- ================================================================= -->
     <!-- Barre de recherche -->
     <form method="GET" class="w-full flex flex-col sm:flex-row gap-3 mb-6">
 
@@ -74,7 +79,7 @@ $ouvr=[];
         </button>
 
     </form>
-
+<!-- ================================================================= -->
     <!-- tableau -->
     <div class="w-full overflow-x-auto rounded-lg shadow bg-white">
 
@@ -141,9 +146,86 @@ $ouvr=[];
         </table>
 
     </div>
+<!-- ================================================================= -->
+    <!-- popup ajouter -->
+<div id="formul_ajouter" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+
+    <div class="bg-white w-full max-w-lg p-6 rounded-lg">
+
+        <h2 class="text-xl font-bold mb-5">
+            Ajouter un ouvrage
+        </h2>
+
+        <form method="POST" action="ouvrages.php">
+
+            <div class="mb-3">
+                <label class="block mb-1">Titre</label>
+                <input type="text" name="titre" required
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-3">
+                <label class="block mb-1">Auteur</label>
+                <input type="text" name="auteur" required
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-3">
+                <label class="block mb-1">ISBN</label>
+                <input type="text" name="isbn" required
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-3">
+                <label class="block mb-1">Année de publication</label>
+                <input type="number" name="annee_publication" required
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-5">
+                <label class="block mb-1">Nombre d'exemplaires</label>
+                <input type="number" name="nomber_exemplaires" required
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="fermerModal()"
+                    class="bg-gray-300 px-4 py-2 rounded" id="annuler">
+                    Annuler
+                </button>
+
+                <button type="submit" name="ajouter"
+                    class="bg-blue-600 text-white px-4 py-2 rounded">
+                    Ajouter
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+<!-- ================================================================= -->
 
 </main>
+<!-- ================================================================= -->
+<!-- javascript -->
+ <script>
+    const ajouter = document.getElementById('ajouter-ouvrage');
+    const popup = document.getElementById('formul_ajouter')
+    const annuler = document.getElementById('annuler')
+    ajouter.addEventListener('click', ()=> {
+        popup.classList.remove('hidden');
 
+
+
+    });
+    annuler.addEventListener('click', ()=>{
+        popup.classList.add('hidden');
+
+    });
+
+    
+ </script>
 
 
 
