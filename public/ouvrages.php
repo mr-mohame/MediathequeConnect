@@ -1,5 +1,4 @@
 <?php
-
 session_start();
 
 if (!isset($_SESSION['username'])) {
@@ -13,7 +12,7 @@ require_once __DIR__ . '/../config/database.php';
 // prour stock error
 $error = '';
 $ouvr=[];
-// recuper les action d'id
+// recuper les action d'id ajouter
 $action = $_GET['action'] ?? 'afficher';
 $id = $_GET['id'] ?? NULL;
 
@@ -34,7 +33,7 @@ if($titre=== '' || $auteur=== ''||
 }else if(filter_var($annee_publication, FILTER_VALIDATE_INT) !== false && 
    filter_var($nomber_exemplaires, FILTER_VALIDATE_INT) !== false && 
               (int)$nomber_exemplaires < 0){
-    $error = "Année ou nombre d’exemplaires invalide.";
+    $error = "Année ou nombre d'exemplaires invalide.";
 }else{
     $sql= 'INSERT INTO ouvrages (titre, auteur, isbn, annee_publication, nomber_exemplaires)
     VALUES (:titre, :auteur, :isbn, :annee_publication, :nomber_exemplaires)';
@@ -56,12 +55,80 @@ if(isset($_GET['success']) && $_GET['success'] === 'ajout'){
 }else{
     $success = '';
 }
+// ================================================================================
+// recuper les action d'id modifier
+// $action = $_GET['action'] ?? 'modifier';
+// $id = $_GET['id'] ?? NULL;
+
+// traitment de post
+if($_SERVER['REQUEST_METHOD']=== 'POST' && isset($_POST['modifier'])){
+    $id = $_POST['id'] ?? null;
+    $titre = trim($_POST['titre'] ?? '');
+    $auteur = trim($_POST['auteur'] ?? '');
+    $isbn = trim($_POST['isbn'] ?? '');
+    $annee_publication = trim($_POST['annee_publication'] ?? '');
+    $nomber_exemplaires = trim($_POST['nomber_exemplaires'] ?? '');
+
+    if($titre === '' || $auteur === '' || 
+       $isbn === '' || $annee_publication === '' || 
+       $nomber_exemplaires === ''){
+
+        $error = 'Remplir tous les champ';
+
+       }else if(filter_var($id, FILTER_VALIDATE_INT) === false || 
+                filter_var($annee_publication, FILTER_VALIDATE_INT) == false ||
+                filter_var($nomber_exemplaires, FILTER_VALIDATE_INT) == false || 
+                (int)$nomber_exemplaires < 0){
+                    $error = "valeurs invalide:";
+            
+
+       }else{
+        $sql = 'UPDATE ouvrages SET 
+                    titre = :titre,
+                    auteur = :auteur,
+                    isbn = :isbn,
+                    annee_publication = :annee_publication,
+                    nomber_exemplaires = :nomber_exemplaires
+                    WHERE id = :id';
+                    
+                    $stmt = $pdo->prepare($sql);
+                    $stmt->execute([
+                        'titre' => $titre,
+                        'auteur' => $auteur,
+                        'isbn' => $isbn,
+                        'annee_publication' => $annee_publication,
+                        'nomber_exemplaires' => $nomber_exemplaires,
+                        'id' => $id
+                    ]);
+
+                    header('Location: ouvrages.php');
+                    exit;
+       }
+
+
+}
+
+// recuper l'ouvrage à modifier et check cest l'utilisateur click sur modifier or no 
+$ouvrage = null;
+
+if ($action === 'modifier' && $id !== null) {
+
+    $sql = 'SELECT * FROM ouvrages WHERE id = :id';
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        'id' => $id
+    ]);
+
+    $ouvrage = $stmt->fetch();
+}
 
 
 
-    $search = trim($_GET['search'] ?? '');
+$search = trim($_GET['search'] ?? '');
 
-    // 
+// 
     if($search === ''){
         // $error = "veuillez remplir les champs";
         $sql = 'SELECT * FROM ouvrages ORDER BY id ASC';
@@ -86,12 +153,7 @@ require_once __DIR__ . '/../includes/header.php';
 ?>
 <!-- ================================================================= -->
 <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-<!-- afficher le msg erreur cest ne trouve pas des ouvrage  -->
- <!-- <?php if($error !== ''): ?>
-    <p class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
-        <?= htmlspecialchars($error) ?>
-    </p>
-<?php endif; ?>   -->
+ 
 
 <!-- afficher le msg succes  -->
  <?php if($success !== ''): ?>
@@ -176,11 +238,11 @@ require_once __DIR__ . '/../includes/header.php';
                         <!--  -->
                         <td>
                             <a href="ouvrages.php?action=modifier&id=<?=$ouvrages['id']?>"
-                            class="text-blue-500 px-3 py-1"> Modifier
+                            class="text-blue-500 px-3 py-1" id="btnModifier"> Modifier
                             </a>
 
                             <a href="ouvrages.php?action=supprimer&id=<?=$ouvrages['id']?>"
-                            class="text-red-500 px-3 py-1"> Supprimer
+                            class="text-red-500 px-3 py-1" id="btnSupprime"> Supprimer
                             </a>
                         </td>
                     </tr>  
@@ -256,27 +318,107 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 </div>
 <!-- ================================================================= -->
+ <!-- Popup modifier -->
+<div id="popup-modifier" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+
+    <div class="bg-white w-full max-w-lg rounded-lg p-6">
+
+        <h2 class="text-xl font-bold mb-4">Modifier un ouvrage</h2>
+
+        <form method="POST">
+
+            <input type="hidden" name="id" value="<?= htmlspecialchars($ouvrage['id']) ?>">
+
+            <div class="mb-3">
+                <label>Titre</label>
+                <input type="text" name="titre"
+                    value="<?= htmlspecialchars($ouvrage['titre']) ?>"
+                    class="w-full border rounded p-2" >
+            </div>
+
+            <div class="mb-3">
+                <label>Auteur</label>
+                <input type="text" name="auteur"
+                    value="<?= htmlspecialchars($ouvrage['auteur']) ?>"
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-3">
+                <label>ISBN</label>
+                <input type="text" name="isbn"
+                    value="<?= htmlspecialchars($ouvrage['isbn']) ?>"
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-3">
+                <label>Année de publication</label>
+                <input type="number" name="annee_publication"
+                    value="<?= htmlspecialchars($ouvrage['annee_publication']) ?>"
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-4">
+                <label>Nombre d'exemplaires</label>
+                <input type="number" name="nomber_exemplaires"
+                    value="<?= htmlspecialchars($ouvrage['nomber_exemplaires']) ?>"
+                    class="w-full border rounded p-2" >
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button type="button" id="annuler-modifier"
+                    class="bg-gray-200 px-4 py-2 rounded">
+                    Annuler
+                </button>
+
+                <button type="submit" name="modifier"
+                    class="bg-blue-600 text-white px-4 py-2 rounded">
+                    Enregistrer
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
 
 </main>
 <!-- ================================================================= -->
 <!-- javascript -->
  <script>
-    const ajouter = document.getElementById('ajouter-ouvrage');
-    const popup = document.getElementById('formul_ajouter')
-    const annuler = document.getElementById('annuler')
+    const btnajouter = document.getElementById('ajouter-ouvrage');
+    const popup = document.getElementById('formul_ajouter');
+    const btnannuler = document.getElementById('annuler');
+
+    const btnmodifier = document.getElementById('btnModifier');
+    const popup_modifier = document.getElementById('popup-modifier');
+    const annuler_modifier = document.getElementById('annuler-modifier');
+
+
+    // ===============================================
     <?php if ($error !== ''): ?>
     popup.classList.remove('hidden');
-<?php endif; ?>
-    ajouter.addEventListener('click', ()=> {
+    <?php endif; ?>
+    btnajouter.addEventListener('click', ()=> {
         popup.classList.remove('hidden');
 
 
 
     });
-    annuler.addEventListener('click', ()=>{
+    btnannuler.addEventListener('click', ()=>{
         popup.classList.add('hidden');
 
     });
+    // ====================================================
+   
+    if(window.location.search.includes('action=modifier')){
+        popup_modifier.classList.remove('hidden')
+    }
+        
+   
+    annuler_modifier.addEventListener('click', ()=>{
+        popup_modifier.classList.add('hidden');
+        window.location.href = 'ouvrages.php';
+    })
+
 
     
  </script>
