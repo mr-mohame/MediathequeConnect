@@ -10,19 +10,56 @@ if (!isset($_SESSION['username'])) {
 // connixion avec la base de donne 
 require_once __DIR__ . '/../config/database.php';
 
-// header
-require_once __DIR__ . '/../includes/header.php';
-
+// prour stock error
+$error = '';
+$ouvr=[];
 // recuper les action d'id
 $action = $_GET['action'] ?? 'afficher';
 $id = $_GET['id'] ?? NULL;
 
-// prour stock error
-$error = '';
-$ouvr=[];
+// traitment Post (ajouter)
+if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['ajouter'])){
+
+$titre = trim($_POST['titre'] ?? '');
+$auteur = trim($_POST['auteur'] ?? '');
+$isbn = trim($_POST['isbn'] ?? '');
+$annee_publication = trim($_POST['annee_publication'] ?? '');   
+$nomber_exemplaires = trim($_POST['nomber_exemplaires'] ?? ''); 
+if($titre=== '' || $auteur=== ''|| 
+   $isbn=== ''|| $annee_publication=== ''|| 
+   $nomber_exemplaires===''){
+
+    $error = 'remplair tous les champs';
+
+}else if(filter_var($annee_publication, FILTER_VALIDATE_INT) !== false && 
+   filter_var($nomber_exemplaires, FILTER_VALIDATE_INT) !== false && 
+              (int)$nomber_exemplaires < 0){
+    $error = "Année ou nombre d’exemplaires invalide.";
+}else{
+    $sql= 'INSERT INTO ouvrages (titre, auteur, isbn, annee_publication, nomber_exemplaires)
+    VALUES (:titre, :auteur, :isbn, :annee_publication, :nomber_exemplaires)';
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        'titre' => $titre,
+        'auteur' => $auteur,
+        'isbn' => $isbn,
+        'annee_publication' => $annee_publication,
+        'nomber_exemplaires' => $nomber_exemplaires
+    ]);
+    header('Location: ouvrages.php');
+    exit;
+}
+}
+// msg de succes
+if(isset($_GET['success']) && $_GET['success'] === 'ajout'){
+    $success = "ouvrage ajoute avec succes";
+}else{
+    $success = '';
+}
+
+
+
     $search = trim($_GET['search'] ?? '');
-
-
 
     // 
     if($search === ''){
@@ -44,16 +81,25 @@ $ouvr=[];
         $error = "aucun ouvrage trouve avec ce nom.";
     }
 
-
+// header
+require_once __DIR__ . '/../includes/header.php';
 ?>
 <!-- ================================================================= -->
 <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 <!-- afficher le msg erreur cest ne trouve pas des ouvrage  -->
- <?php if($error !== ''): ?>
+ <!-- <?php if($error !== ''): ?>
     <p class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
         <?= htmlspecialchars($error) ?>
     </p>
-<?php endif; ?>        
+<?php endif; ?>   -->
+
+<!-- afficher le msg succes  -->
+ <?php if($success !== ''): ?>
+    <p class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
+        <?= htmlspecialchars($success) ?>
+    </p>
+<?php endif; ?>    
+
   <div class="flex justify-between itemrs-center mb-6">
     <h1 class="text-2xl font-bold text-gray-800 ">
         Catalogue des ouvrages
@@ -157,39 +203,44 @@ $ouvr=[];
         </h2>
 
         <form method="POST" action="ouvrages.php">
+            <?php if ($error !== ''): ?>
+        <p class="text-red-600 text-sm mb-3">
+            <?= htmlspecialchars($error) ?>
+        </p>
+    <?php endif; ?>
 
             <div class="mb-3">
                 <label class="block mb-1">Titre</label>
-                <input type="text" name="titre" required
+                <input type="text" name="titre" 
                     class="w-full border rounded p-2">
             </div>
 
             <div class="mb-3">
                 <label class="block mb-1">Auteur</label>
-                <input type="text" name="auteur" required
+                <input type="text" name="auteur" 
                     class="w-full border rounded p-2">
             </div>
 
             <div class="mb-3">
                 <label class="block mb-1">ISBN</label>
-                <input type="text" name="isbn" required
+                <input type="text" name="isbn" 
                     class="w-full border rounded p-2">
             </div>
 
             <div class="mb-3">
                 <label class="block mb-1">Année de publication</label>
-                <input type="number" name="annee_publication" required
+                <input type="number" name="annee_publication" 
                     class="w-full border rounded p-2">
             </div>
 
             <div class="mb-5">
                 <label class="block mb-1">Nombre d'exemplaires</label>
-                <input type="number" name="nomber_exemplaires" required
+                <input type="number" name="nomber_exemplaires" 
                     class="w-full border rounded p-2">
             </div>
 
             <div class="flex justify-end gap-2">
-                <button type="button" onclick="fermerModal()"
+                <button type="button"
                     class="bg-gray-300 px-4 py-2 rounded" id="annuler">
                     Annuler
                 </button>
@@ -213,6 +264,9 @@ $ouvr=[];
     const ajouter = document.getElementById('ajouter-ouvrage');
     const popup = document.getElementById('formul_ajouter')
     const annuler = document.getElementById('annuler')
+    <?php if ($error !== ''): ?>
+    popup.classList.remove('hidden');
+<?php endif; ?>
     ajouter.addEventListener('click', ()=> {
         popup.classList.remove('hidden');
 
