@@ -1,5 +1,4 @@
 <?php
-
 session_start();
 
 if (!isset($_SESSION['username'])) {
@@ -34,7 +33,7 @@ if($titre=== '' || $auteur=== ''||
 }else if(filter_var($annee_publication, FILTER_VALIDATE_INT) !== false && 
    filter_var($nomber_exemplaires, FILTER_VALIDATE_INT) !== false && 
               (int)$nomber_exemplaires < 0){
-    $error = "Année ou nombre d’exemplaires invalide.";
+    $error = "Année ou nombre d'exemplaires invalide.";
 }else{
     $sql= 'INSERT INTO ouvrages (titre, auteur, isbn, annee_publication, nomber_exemplaires)
     VALUES (:titre, :auteur, :isbn, :annee_publication, :nomber_exemplaires)';
@@ -69,9 +68,9 @@ if($_SERVER['REQUEST_METHOD']=== 'POST' && isset($_POST['modifier'])){
 
 
 
-    $search = trim($_GET['search'] ?? '');
+$search = trim($_GET['search'] ?? '');
 
-    // 
+// 
     if($search === ''){
         // $error = "veuillez remplir les champs";
         $sql = 'SELECT * FROM ouvrages ORDER BY id ASC';
@@ -333,8 +332,10 @@ require_once __DIR__ . '/../includes/header.php';
 
     const btnmodifier = document.getElementById('btnModifier');
     const popup_modifier = document.getElementById('popup-modifier');
-    const annuler-modifier = document.getElementById('annuler-modifier');
+    const annuler_modifier = document.getElementById('annuler-modifier');
 
+
+    // ===============================================
     <?php if ($error !== ''): ?>
     popup.classList.remove('hidden');
     <?php endif; ?>
@@ -348,6 +349,18 @@ require_once __DIR__ . '/../includes/header.php';
         popup.classList.add('hidden');
 
     });
+    // ====================================================
+   
+    if(window.location.search.includes('action=modifier')){
+        popup_modifier.classList.remove('hidden')
+    }
+        
+   
+    annuler_modifier.addEventListener('click', ()=>{
+        popup_modifier.classList.add('hidden');
+        window.location.href = 'ouvrages.php';
+    })
+
 
     
  </script>
