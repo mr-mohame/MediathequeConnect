@@ -57,13 +57,71 @@ if(isset($_GET['success']) && $_GET['success'] === 'ajout'){
 }
 // ================================================================================
 // recuper les action d'id modifier
-$action = $_GET['action'] ?? 'modifier';
-$id = $_GET['id'] ?? NULL;
+// $action = $_GET['action'] ?? 'modifier';
+// $id = $_GET['id'] ?? NULL;
 
 // traitment de post
 if($_SERVER['REQUEST_METHOD']=== 'POST' && isset($_POST['modifier'])){
-    
+    $id = $_POST['id'] ?? null;
+    $titre = trim($_POST['titre'] ?? '');
+    $auteur = trim($_POST['auteur'] ?? '');
+    $isbn = trim($_POST['isbn'] ?? '');
+    $annee_publication = trim($_POST['annee_publication'] ?? '');
+    $nomber_exemplaires = trim($_POST['nomber_exemplaires'] ?? '');
 
+    if($titre === '' || $auteur === '' || 
+       $isbn === '' || $annee_publication === '' || 
+       $nomber_exemplaires === ''){
+
+        $error = 'Remplir tous les champ';
+
+       }else if(filter_var($id, FILTER_VALIDATE_INT) === false || 
+                filter_var($annee_publication, FILTER_VALIDATE_INT) == false ||
+                filter_var($nomber_exemplaires, FILTER_VALIDATE_INT) == false || 
+                (int)$nomber_exemplaires < 0){
+                    $error = "valeurs invalide:";
+            
+
+       }else{
+        $sql = 'UPDATE ouvrages SET 
+                    titre = :titre,
+                    auteur = :auteur,
+                    isbn = :isbn,
+                    annee_publication = :annee_publication,
+                    nomber_exemplaires = :nomber_exemplaires
+                    WHERE id = :id';
+                    
+                    $stmt = $pdo->prepare($sql);
+                    $stmt->execute([
+                        'titre' => $titre,
+                        'auteur' => $auteur,
+                        'isbn' => $isbn,
+                        'annee_publication' => $annee_publication,
+                        'nomber_exemplaires' => $nomber_exemplaires,
+                        'id' => $id
+                    ]);
+
+                    header('Location: ouvrages.php');
+                    exit;
+       }
+
+
+}
+
+// recuper l'ouvrage à modifier et check cest l'utilisateur click sur modifier or no 
+$ouvrage = null;
+
+if ($action === 'modifier' && $id !== null) {
+
+    $sql = 'SELECT * FROM ouvrages WHERE id = :id';
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        'id' => $id
+    ]);
+
+    $ouvrage = $stmt->fetch();
 }
 
 
@@ -275,7 +333,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <label>Titre</label>
                 <input type="text" name="titre"
                     value="<?= htmlspecialchars($ouvrage['titre']) ?>"
-                    class="w-full border rounded p-2" required>
+                    class="w-full border rounded p-2" >
             </div>
 
             <div class="mb-3">
@@ -303,7 +361,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <label>Nombre d'exemplaires</label>
                 <input type="number" name="nomber_exemplaires"
                     value="<?= htmlspecialchars($ouvrage['nomber_exemplaires']) ?>"
-                    class="w-full border rounded p-2" required>
+                    class="w-full border rounded p-2" >
             </div>
 
             <div class="flex justify-end gap-2">
