@@ -56,9 +56,6 @@ if(isset($_GET['success']) && $_GET['success'] === 'ajout'){
     $success = '';
 }
 // ================================================================================
-// recuper les action d'id modifier
-// $action = $_GET['action'] ?? 'modifier';
-// $id = $_GET['id'] ?? NULL;
 
 // traitment de post
 if($_SERVER['REQUEST_METHOD']=== 'POST' && isset($_POST['modifier'])){
@@ -380,6 +377,37 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
+<!-- ================================================================= -->
+ <!-- popup pour la confirmation du suppression -->
+<div id="popup-supprimer"
+     class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+
+    <div class="w-full max-w-sm rounded-lg bg-white p-6">
+
+        <h2 class="text-center mb-3 text-lg font-semibold text-gray-800">
+            Confirmer la suppression
+        </h2>
+
+        <p class="text-center mb-6 text-sm text-gray-600">
+            Voulez-vous vraiment supprimer cet ouvrage ?
+        </p>
+
+        <div class="flex justify-center gap-30">
+
+            <button type="button" id="annuler-suppression"
+                    class="rounded-md border border-gray-300 px-4 py-2 text-sm">
+                Annuler
+            </button>
+
+            <button type="button" id="confirmer-suppression"
+                    class="rounded-md bg-red-600 px-4 py-2 text-sm text-white">
+                Confirmer
+            </button>
+
+        </div>
+    </div>
+</div>
+
 </main>
 <!-- ================================================================= -->
 <!-- javascript -->
@@ -418,6 +446,8 @@ require_once __DIR__ . '/../includes/header.php';
         popup_modifier.classList.add('hidden');
         window.location.href = 'ouvrages.php';
     })
+
+    // =====================================================
 
 
     
