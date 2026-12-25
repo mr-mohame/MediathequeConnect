@@ -100,7 +100,7 @@ require_once __DIR__ . '/../includes/header.php';
     <!-- nouvelle emprunt -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
 
-        <div class="bg-blue-100 px-5 py-3 flex items-center gap-3">
+        <div class=" px-5 py-3 flex items-center gap-3">
             <h2 class="text-lg font-bold text-gray-800">
                 Nouvelle emprunt
             </h2>
@@ -175,7 +175,7 @@ require_once __DIR__ . '/../includes/header.php';
     <!-- reteur d'un livre -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
 
-        <div class="bg-green-100 px-5 py-3 flex items-center gap-3">
+        <div class=" px-5 py-3 flex items-center gap-3">
             <h2 class="text-lg font-bold text-gray-800">
                 Retour d’un livre
             </h2>
@@ -291,12 +291,6 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 
 </main>
-
-
-
-
-
-
  <?php 
  require_once __DIR__ . '/../includes/footer.php';
  ?>
