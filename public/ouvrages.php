@@ -10,6 +10,7 @@ if (!isset($_SESSION['username'])) {
 require_once __DIR__ . '/../config/database.php';
 
 // prour stock error
+$error_ajout = '';
 $error = '';
 $ouvr=[];
 // recuper les action d'id ajouter
@@ -28,12 +29,12 @@ if($titre=== '' || $auteur=== ''||
    $isbn=== ''|| $annee_publication=== ''|| 
    $nomber_exemplaires===''){
 
-    $error = 'remplair tous les champs';
+    $error_ajout = 'remplair tous les champs';
 
 }else if(filter_var($annee_publication, FILTER_VALIDATE_INT) !== false && 
    filter_var($nomber_exemplaires, FILTER_VALIDATE_INT) !== false && 
               (int)$nomber_exemplaires < 0){
-    $error = "Année ou nombre d'exemplaires invalide.";
+    $error_ajout = "Année ou nombre d'exemplaires invalide.";
 }else{
     $sql= 'INSERT INTO ouvrages (titre, auteur, isbn, annee_publication, nomber_exemplaires)
     VALUES (:titre, :auteur, :isbn, :annee_publication, :nomber_exemplaires)';
@@ -45,7 +46,7 @@ if($titre=== '' || $auteur=== ''||
         'annee_publication' => $annee_publication,
         'nomber_exemplaires' => $nomber_exemplaires
     ]);
-    header('Location: ouvrages.php');
+    header('Location: ouvrages.php?success=ajout');
     exit;
 }
 }
@@ -120,9 +121,28 @@ if ($action === 'modifier' && $id !== null) {
 
     $ouvrage = $stmt->fetch();
 }
+// =========================================================================
+// 
+if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])){
+    $id = $_POST['id'] ?? null;
+    if(filter_var($id, FILTER_VALIDATE_INT) !== false){
+    $sql = 'DELETE FROM ouvrages WHERE id = :id';
+     $stmt = $pdo->prepare($sql);
+     $stmt->execute(['id'=> $id]);
 
+    }
+    
+     header('Location: ouvrages.php?success_supprime=confirmer');
+     exit;
+}
+// msg de succes
+if(isset($_GET['success_supprime']) && $_GET['success_supprime'] === 'confirmer'){
+    $success_supprime = "ouvrage supprime avec succes";
+}else{
+    $success_supprime = '';
+}
 
-
+// =========================================================================
 $search = trim($_GET['search'] ?? '');
 
 // 
@@ -136,6 +156,7 @@ $search = trim($_GET['search'] ?? '');
          $stmt->execute([
             'search' => '%' . $search . '%'
          ]);
+       
     
     }
     // recuper les ouvrages trouve
@@ -143,6 +164,7 @@ $search = trim($_GET['search'] ?? '');
 
     if(count($ouvr) === 0 && $search !== ''){
         $error = "aucun ouvrage trouve avec ce nom.";
+          
     }
 
 // header
@@ -152,12 +174,18 @@ require_once __DIR__ . '/../includes/header.php';
 <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
  
 
-<!-- afficher le msg succes  -->
+<!-- afficher le msg succes d'ajouter  -->
  <?php if($success !== ''): ?>
-    <p class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
+    <p id="success" class="text-center mb-4 p-3 bg-green-700 text-white rounded-lg">
         <?= htmlspecialchars($success) ?>
     </p>
-<?php endif; ?>    
+<?php endif; ?> 
+<!-- afficher le msg succes deu suppression  -->
+ <?php if($success_supprime !== ''): ?>
+    <p id="success_supprime" class="text-center mb-4 p-3 bg-green-700 text-white rounded-lg">
+        <?= htmlspecialchars($success_supprime) ?>
+    </p>
+<?php endif; ?>   
 
   <div class="flex justify-between itemrs-center mb-6">
     <h1 class="text-2xl font-bold text-gray-800 ">
@@ -186,6 +214,11 @@ require_once __DIR__ . '/../includes/header.php';
     </form>
 <!-- ================================================================= -->
     <!-- tableau -->
+     <?php if ($error !== ''): ?>
+        <p class="text-center text-red-600 text-sm mb-3">
+            <?= htmlspecialchars($error) ?>
+        </p>
+    <?php endif; ?>
     <div class="w-full overflow-x-auto rounded-lg shadow bg-white">
 
         <table class="w-full min-w-[700px] text-sm text-left">
@@ -201,6 +234,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <th class="p-3">Actions</th>
                 </tr>
             </thead>
+             
 
             <tbody class="divide-y divide-gray-200">
                 <?php foreach($ouvr as $ouvrages): ?>
@@ -262,11 +296,6 @@ require_once __DIR__ . '/../includes/header.php';
         </h2>
 
         <form method="POST" action="ouvrages.php">
-            <?php if ($error !== ''): ?>
-        <p class="text-red-600 text-sm mb-3">
-            <?= htmlspecialchars($error) ?>
-        </p>
-    <?php endif; ?>
 
             <div class="mb-3">
                 <label class="block mb-1">Titre</label>
@@ -390,7 +419,10 @@ require_once __DIR__ . '/../includes/header.php';
 
         <p class="text-center mb-6 text-sm text-gray-600">
             Voulez-vous vraiment supprimer cet ouvrage ?
+            
         </p>
+        <form method="POST" action="ouvrages.php">
+            <input type="hidden" name="id" value="<?=htmlspecialchars($id) ?>">
 
         <div class="flex justify-center gap-30">
 
@@ -399,12 +431,13 @@ require_once __DIR__ . '/../includes/header.php';
                 Annuler
             </button>
 
-            <button type="button" id="confirmer-suppression"
+            <button type="submit" name="confirmer" id="confirmer-suppression"
                     class="rounded-md bg-red-600 px-4 py-2 text-sm text-white">
                 Confirmer
             </button>
 
         </div>
+        </form>
     </div>
 </div>
 
@@ -416,20 +449,26 @@ require_once __DIR__ . '/../includes/header.php';
     const popup = document.getElementById('formul_ajouter');
     const btnannuler = document.getElementById('annuler');
 
+
+    const success = document.getElementById('success');
+    const success_supprime = document.getElementById('success_supprime');
+
     const btnmodifier = document.getElementById('btnModifier');
     const popup_modifier = document.getElementById('popup-modifier');
     const annuler_modifier = document.getElementById('annuler-modifier');
 
+    const btnSupprime = document.getElementById('btnSupprime');
+    const popup_supprimer = document.getElementById('popup-supprimer');
+    const annuler_suppression = document.getElementById('annuler-suppression');
+    const confirmer_suppression = document.getElementById('confirmer-suppression');
+
 
     // ===============================================
-    <?php if ($error !== ''): ?>
+    <?php if ($error_ajout !== ''): ?>
     popup.classList.remove('hidden');
     <?php endif; ?>
     btnajouter.addEventListener('click', ()=> {
         popup.classList.remove('hidden');
-
-
-
     });
     btnannuler.addEventListener('click', ()=>{
         popup.classList.add('hidden');
@@ -447,7 +486,30 @@ require_once __DIR__ . '/../includes/header.php';
         window.location.href = 'ouvrages.php';
     })
 
+    if(success){
+        setTimeout(() => {
+            success.style.display = 'none';
+            window.location.href = 'ouvrages.php';
+        }, 1000);
+    }
+
+    if(success_supprime){
+        setTimeout(() => {
+            success_supprime.style.display = 'none';
+            window.location.href = 'ouvrages.php'
+        }, 1000);
+    }
+
     // =====================================================
+    if(window.location.search.includes('action=supprimer')){
+        popup_supprimer.classList.remove('hidden');
+    }
+
+    annuler_suppression.addEventListener('click', ()=>{
+        popup_supprimer.classList.add('hidden');
+        window.location.href = 'ouvrages.php';
+
+    });
 
 
     
