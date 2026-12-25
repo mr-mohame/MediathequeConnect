@@ -26,14 +26,134 @@ require_once __DIR__ . '/../includes/header.php';
 
 ?>
 
-<main >
     
 <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-    <div class="mb-6">
+<div class="mb-6">
         <h1 class="text-2xl font-bold text-gray-800">
-            Prêts en cours
+            Gérer des prêts
         </h1>
+    </div>
+
+<!-- =========================================================== -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+    <!-- nouvelle emprunt -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+
+        <div class="bg-blue-100 px-5 py-3 flex items-center gap-3">
+            <h2 class="text-lg font-bold text-gray-800">
+                Nouvelle emprunt
+            </h2>
+        </div>
+
+        <form method="POST" action="prets.php" class="p-4 space-y-3">
+
+            <!-- adherent -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-800 mb-1">
+                    Adhérent <span class="text-red-500">*</span>
+                </label>
+
+                <select name="id_adherents" 
+                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+                    <option value="">-- Sélectionner un adhérent --</option>
+
+                    <?php foreach ($adherents as $adherent): ?>
+                        <option value="<?= $adherent['id'] ?>">
+                            <?= htmlspecialchars($adherent['nom'] . ' ' . $adherent['prenom']) ?>
+                        </option>
+                    <?php endforeach; ?>
+
+                </select>
+            </div>
+
+            <!-- liver -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-800 mb-1">
+                    Livre <span class="text-red-500">*</span>
+                </label>
+
+                <select name="id_ouvrages" 
+                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+                    <option value="">-- Sélectionner un livre --</option>
+
+                    <?php foreach ($ouvrages as $ouvrage): ?>
+                        <option value="<?= $ouvrage['id'] ?>">
+                            <?= htmlspecialchars($ouvrage['titre']) ?>
+                        </option>
+                    <?php endforeach; ?>
+
+                </select>
+            </div>
+
+            <!-- date retour -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-800 mb-1">
+                    Date de retour prévue <span class="text-red-500">*</span>
+                </label>
+
+                <input type="date"
+                    name="date_reteur_prevue"
+                    value="<?= date('Y-m-d', strtotime('+7 days')) ?>"
+                    
+                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <!-- btn -->
+            <button type="submit" name="creer_pret"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2.5 rounded-md transition flex items-center justify-center gap-2">
+                Enregistrer l'emprunt
+
+            </button>
+
+        </form>
+    </div>
+
+
+    <!-- reteur d'un livre -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+
+        <div class="bg-green-100 px-5 py-3 flex items-center gap-3">
+            <h2 class="text-lg font-bold text-gray-800">
+                Retour d’un livre
+            </h2>
+
+        </div>
+
+        <form method="POST" action="prets.php" class="p-4 space-y-3">
+
+            <!-- code du pret -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-800 mb-1">
+                    Code du prêt <span class="text-red-500">*</span>
+                </label>
+
+                <input type="number"
+                    name="pret_id"
+                    placeholder="Saisir le numéro du prêt..."
+                    min="1"
+                    class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500">
+            </div>
+
+            <!-- btn -->
+            <button type="submit" name="valider_retour"
+                class="w-full bg-green-700 hover:bg-green-800 text-white font-semibold text-sm py-2.5 rounded-md transition flex items-center justify-center gap-2">
+                Valider le retour
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- ================================================================ -->
+    <div class="mb-6">
         <p class="text-sm text-gray-500 mt-1">
             Liste des ouvrages actuellement empruntés
         </p>
@@ -121,9 +241,6 @@ require_once __DIR__ . '/../includes/header.php';
         </table>
 
     </div>
-
-</main>
-
 
 </main>
 
