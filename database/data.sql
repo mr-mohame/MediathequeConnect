@@ -1,6 +1,12 @@
 INSERT INTO utilisateurs(username, Email, password)
 VALUES ('admin', 'admin@gmail.com', '$2y$10$bxJtg3mj9I2Kctxjx29b4u/q9qJyD9B9QP3NRHRmydUHcGbEWPy/O');
 
+INSERT INTO adherents (nom, prenom, email, telephone, date_inscription, statut)
+VALUES
+('Alami', 'Mohamed', 'mohamed.test1@example.com', '0600000001', CURRENT_DATE, 'actif'),
+('Karimi', 'Youssef', 'youssef.test2@example.com', '0600000002', CURRENT_DATE, 'actif'),
+('Bennani', 'Sara', 'sara.test3@example.com', '0600000003', CURRENT_DATE, 'actif');
+
 INSERT INTO ouvrages(id, titre, auteur, isbn, annee_publication, nomber_exemplaires)
 VALUES
 (1, 'La Boîte à Merveilles', 'Ahmed Sefrioui', '9782020014564', 1954, 15),
@@ -23,3 +29,26 @@ VALUES
 (18, 'Cent ans de solitude', 'Gabriel García Márquez', '9782020238113', 1967, 15),
 (19, 'Le Nom de la rose', 'Umberto Eco', '9782253033134', 1980, 10),
 (20, 'Clean Code', 'Robert C. Martin', '9780132350884', 2008, 17);
+
+INSERT INTO prets (
+    date_sortie,
+    date_reteur_prevue,
+    date_reteur_realle,
+    id_adherents,
+    id_ouvrages
+)
+VALUES
+(
+    CURRENT_DATE,
+    CURRENT_DATE + 7,
+    NULL,
+    1,
+    4
+),
+(
+    CURRENT_DATE,
+    CURRENT_DATE + 14,
+    NULL,
+    2,
+    5
+);
