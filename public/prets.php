@@ -10,6 +10,25 @@
  //connixion avec la base de donees
  require_once __DIR__ . '/../config/database.php';
 //  ==============================================================
+// traitmenet de retour
+if(isset($_POST['retourner']) || isset($_POST['valider_retour'])){
+    $pret_id = $_POST['pret_id'];
+    $sql = 'UPDATE prets SET date_reteur_realle = CURRENT_DATE WHERE id = :id AND date_reteur_realle IS NULL';
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        ':id'=>$pret_id
+
+    ]);
+
+     if ($stmt->rowCount() > 0) {
+        $_SESSION['message'] = "retour effectue avec succes.";
+    } else {
+        $_SESSION['message'] = "ce pret est deje retourne ou n'existe pas.";
+    }
+
+    header('Location: prets.php');
+    exit;
+}
 // traitement POST création et retour
 if(isset($_POST['creer_pret'])){
     $id_adherents = $_POST['id_adherents'];
@@ -51,11 +70,10 @@ $ouvrages = $stmtOuvrages->fetchAll(PDO::FETCH_ASSOC);
 
 //  ===============================================================
 // recuperer les prets en cours
-   $sql = 'SELECT p.id, a.nom, a.prenom, o.titre, p.date_sortie, p.date_reteur_prevue
+   $sql = 'SELECT p.id, a.nom, a.prenom, o.titre, p.date_sortie, p.date_reteur_prevue, p.date_reteur_realle
           FROM prets p 
           INNER JOIN adherents a ON p.id_adherents = a.id
-          INNER JOIN ouvrages o ON p.id_ouvrages = o.id
-          WHERE p.date_reteur_realle IS NULL';
+          INNER JOIN ouvrages o ON p.id_ouvrages = o.id';
   $stmt = $pdo->query($sql);
 $prets = $stmt->fetchAll(PDO::FETCH_ASSOC);
 //   print_r($prets);
@@ -186,6 +204,16 @@ require_once __DIR__ . '/../includes/header.php';
 
             </button>
 
+            <?php if (isset($_SESSION['message'])): ?>
+
+    <p class="bg-blue-100 text-blue-700 p-3 rounded-md text-sm">
+        <?= htmlspecialchars($_SESSION['message']) ?>
+    </p>
+
+    <?php unset($_SESSION['message']); ?>
+
+<?php endif; ?>
+
         </form>
 
     </div>
@@ -195,7 +223,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <!-- ================================================================ -->
     <div class="mb-6">
-        <p class="text-sm text-gray-500 mt-1">
+        <p class="text-blod font-semibold text-gray-500 mt-1">
             Liste des ouvrages actuellement empruntés
         </p>
     </div>
@@ -212,7 +240,6 @@ require_once __DIR__ . '/../includes/header.php';
                     <th class="px-4 py-4">Date sortie</th>
                     <th class="px-4 py-4">Retour prévu</th>
                     <th class="px-4 py-4">Statut</th>
-                    <th class="p-3">Actions</th>
                 </tr>
             </thead>
 
@@ -243,40 +270,20 @@ require_once __DIR__ . '/../includes/header.php';
                         </td>
 
                         <td class="px-4 py-4">
+                            <?php if($pret['date_reteur_realle'] === null): ?>
                             <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs">
                                 En cours
                             </span>
+                            <?php else: ?>
+                                <span class="bg-red-500 text-white px-3 py-1 rounded-full text-xs">
+                                Retourne
+                            </span>
+                            <?php endif; ?>
                         </td>
 
-                        <td class="px-4 py-4">
-
-                            <form method="POST" action="prets.php"
-                                  onsubmit="return confirm('Confirmer le retour de cet ouvrage ?')">
-
-                                <input type="hidden" name="pret_id"
-                                       value="<?= htmlspecialchars($pret['id']) ?>">
-
-                                <button type="submit" name="retourner"
-                                        class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-md text-xs">
-                                    Retourner
-                                </button>
-
-                            </form>
-
-                        </td>
-
+                        
                     </tr>
-
                 <?php endforeach; ?>
-
-                <?php if (empty($prets)): ?>
-                    <tr>
-                        <td colspan="7" class="px-4 py-6 text-center text-gray-500">
-                            Aucun prêt en cours.
-                        </td>
-                    </tr>
-                <?php endif; ?>
-
             </tbody>
 
         </table>
