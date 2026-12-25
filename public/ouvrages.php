@@ -46,7 +46,7 @@ if($titre=== '' || $auteur=== ''||
         'annee_publication' => $annee_publication,
         'nomber_exemplaires' => $nomber_exemplaires
     ]);
-    header('Location: ouvrages.php');
+    header('Location: ouvrages.php?success=ajout');
     exit;
 }
 }
@@ -86,16 +86,19 @@ require_once __DIR__ . '/../includes/header.php';
 ?>
 <!-- ================================================================= -->
 <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<<<<<<< Updated upstream
 <!-- afficher le msg erreur cest ne trouve pas des ouvrage  -->
  <!-- <?php if($error !== ''): ?>
     <p class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
         <?= htmlspecialchars($error) ?>
     </p>
 <?php endif; ?>   -->
+=======
+>>>>>>> Stashed changes
 
 <!-- afficher le msg succes  -->
  <?php if($success !== ''): ?>
-    <p class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
+    <p id="success" class="mb-4 p-3 bg-[#008000] text-white rounded-lg">
         <?= htmlspecialchars($success) ?>
     </p>
 <?php endif; ?>    
@@ -261,9 +264,24 @@ require_once __DIR__ . '/../includes/header.php';
 <!-- ================================================================= -->
 <!-- javascript -->
  <script>
+<<<<<<< Updated upstream
     const ajouter = document.getElementById('ajouter-ouvrage');
     const popup = document.getElementById('formul_ajouter')
     const annuler = document.getElementById('annuler')
+=======
+    const btnajouter = document.getElementById('ajouter-ouvrage');
+    const popup = document.getElementById('formul_ajouter');
+    const btnannuler = document.getElementById('annuler');
+
+    const btnmodifier = document.getElementById('btnModifier');
+    const popup_modifier = document.getElementById('popup-modifier');
+    const annuler_modifier = document.getElementById('annuler-modifier');
+
+    const success = document.getElementById('success');
+
+
+    // ===============================================
+>>>>>>> Stashed changes
     <?php if ($error !== ''): ?>
     popup.classList.remove('hidden');
 <?php endif; ?>
@@ -277,6 +295,26 @@ require_once __DIR__ . '/../includes/header.php';
         popup.classList.add('hidden');
 
     });
+<<<<<<< Updated upstream
+=======
+    // ====================================================
+   
+    if(window.location.search.includes('action=modifier')){
+        popup_modifier.classList.remove('hidden')
+    }
+    annuler_modifier.addEventListener('click', ()=>{
+        popup_modifier.classList.add('hidden');
+        window.location.href = 'ouvrages.php';
+    })
+    // ======================================================
+    
+    if(success){
+        setTimeout(() => {
+            window.location.href = 'ouvrages.php';
+        }, 1000);
+    }
+
+>>>>>>> Stashed changes
 
     
  </script>
