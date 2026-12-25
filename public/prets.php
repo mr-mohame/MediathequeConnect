@@ -9,7 +9,48 @@
  $prets =[];   
  //connixion avec la base de donees
  require_once __DIR__ . '/../config/database.php';
+//  ==============================================================
+// traitement POST création et retour
+if(isset($_POST['creer_pret'])){
+    $id_adherents = $_POST['id_adherents'];
+    $id_ouvrages = $_POST['id_ouvrages'];
+    $date_reteur_prevue = $_POST['date_reteur_prevue'];
 
+    $sql = 'INSERT INTO prets ( date_sortie, date_reteur_prevue, id_adherents, id_ouvrages)
+           VALUES (CURRENT_DATE, :date_reteur_prevue, :id_adherents, :id_ouvrages)';
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        ':date_reteur_prevue'=> $date_reteur_prevue,
+        ':id_adherents'=> $id_adherents,
+        ':id_ouvrages'=> $id_ouvrages
+
+    ]);
+    header('Location: prets.php');
+    exit;      
+}
+
+// ================================================================
+// recuperer les adherents
+$sqlAdherents = "SELECT id, nom, prenom
+                 FROM adherents
+                 ORDER BY nom";
+
+$stmtAdherents = $pdo->query($sqlAdherents);
+
+$adherents = $stmtAdherents->fetchAll(PDO::FETCH_ASSOC);
+// =================================================================
+// recuperer les liver 
+$sqlOuvrages = "SELECT id, titre
+                FROM ouvrages
+                ORDER BY titre";
+
+$stmtOuvrages = $pdo->query($sqlOuvrages);
+$ouvrages = $stmtOuvrages->fetchAll(PDO::FETCH_ASSOC);
+// =================================================================
+// recuperer les ouvrages
+
+//  ===============================================================
+// recuperer les prets en cours
    $sql = 'SELECT p.id, a.nom, a.prenom, o.titre, p.date_sortie, p.date_reteur_prevue
           FROM prets p 
           INNER JOIN adherents a ON p.id_adherents = a.id
