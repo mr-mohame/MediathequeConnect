@@ -86,15 +86,14 @@ require_once __DIR__ . '/../includes/header.php';
 ?>
 <!-- ================================================================= -->
 <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-<<<<<<< Updated upstream
+
 <!-- afficher le msg erreur cest ne trouve pas des ouvrage  -->
  <!-- <?php if($error !== ''): ?>
     <p class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
         <?= htmlspecialchars($error) ?>
     </p>
 <?php endif; ?>   -->
-=======
->>>>>>> Stashed changes
+
 
 <!-- afficher le msg succes  -->
  <?php if($success !== ''): ?>
@@ -264,11 +263,11 @@ require_once __DIR__ . '/../includes/header.php';
 <!-- ================================================================= -->
 <!-- javascript -->
  <script>
-<<<<<<< Updated upstream
+
     const ajouter = document.getElementById('ajouter-ouvrage');
     const popup = document.getElementById('formul_ajouter')
     const annuler = document.getElementById('annuler')
-=======
+
     const btnajouter = document.getElementById('ajouter-ouvrage');
     const popup = document.getElementById('formul_ajouter');
     const btnannuler = document.getElementById('annuler');
@@ -281,7 +280,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 
     // ===============================================
->>>>>>> Stashed changes
+
     <?php if ($error !== ''): ?>
     popup.classList.remove('hidden');
 <?php endif; ?>
@@ -295,8 +294,8 @@ require_once __DIR__ . '/../includes/header.php';
         popup.classList.add('hidden');
 
     });
-<<<<<<< Updated upstream
-=======
+
+
     // ====================================================
    
     if(window.location.search.includes('action=modifier')){
@@ -314,7 +313,6 @@ require_once __DIR__ . '/../includes/header.php';
         }, 1000);
     }
 
->>>>>>> Stashed changes
 
     
  </script>
