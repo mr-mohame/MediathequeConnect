@@ -263,7 +263,89 @@ require_once __DIR__ . '/../includes/header.php';
 </div>
        </div>
        <!-- =========================================================== -->
-        
+        <!-- Popup modifier -->
+<div id="popup-modifier" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+
+    <div class="bg-white w-full max-w-lg rounded-lg p-6">
+
+        <h2 class="text-xl font-bold mb-4">Modifier un adherent</h2>
+
+        <form method="POST">
+
+            <input type="hidden" name="id" 
+            value="<?= htmlspecialchars($adherent['id'] ?? '') ?>">
+
+            <div class="mb-3">
+                <label>Nom</label>
+                <input type="text" name="nom"
+                    value="<?= htmlspecialchars($adherent['nom'] ?? '') ?>"
+                    class="w-full border rounded p-2" >
+            </div>
+
+            <div class="mb-3">
+                <label>Prenom</label>
+                <input type="text" name="prenom"
+                    value="<?= htmlspecialchars($adherent['prenom'] ?? '') ?>"
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-3">
+                <label>Email</label>
+                <input type="text" name="email"
+                    value="<?= htmlspecialchars($adherent['email'] ?? '') ?>"
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-3">
+                <label>Telephone</label>
+                <input type="text" name="telephone"
+                    value="<?= htmlspecialchars($adherent['telephone'] ?? '') ?>"
+                    class="w-full border rounded p-2">
+            </div>
+
+            <div class="mb-4">
+                <label>Date d'inscription</label>
+                <input type="date" name="date_inscription"
+                    value="<?= htmlspecialchars($adherent['date_inscription'] ?? '') ?>"
+                    class="w-full border rounded p-2" >
+            </div>
+
+
+            <div class="mb-4">
+    <label class="block mb-1">Statut</label>
+
+    <select name="statut" class="w-full border rounded p-2">
+
+        <option value="Actif"
+            <?= ($adherent['statut'] ?? '') === 'Actif' ? 'selected' : '' ?>>
+            Actif
+        </option>
+
+        <option value="Inactif"
+            <?= ($adherent['statut'] ?? '') === 'Inactif' ? 'selected' : '' ?>>
+            Inactif
+        </option>
+
+    </select>
+</div>
+
+            <div class="flex justify-end gap-2">
+                <button type="button" id="annuler-modifier"
+                    class="bg-gray-200 px-4 py-2 rounded">
+                    Annuler
+                </button>
+
+                <button type="submit" name="modifier"
+                    class="bg-blue-600 text-white px-4 py-2 rounded">
+                    Enregistrer
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+
 </main> 
 
 <!-- ================================================================= -->
@@ -300,15 +382,15 @@ require_once __DIR__ . '/../includes/header.php';
     });
     // ====================================================
    
-    // if(window.location.search.includes('action=modifier')){
-    //     popup_modifier.classList.remove('hidden')
-    // }
+    if(window.location.search.includes('action=modifier')){
+        popup_modifier.classList.remove('hidden')
+    }
         
    
-    // annuler_modifier.addEventListener('click', ()=>{
-    //     popup_modifier.classList.add('hidden');
-    //     window.location.href = 'adherents.php';
-    // })
+    annuler_modifier.addEventListener('click', ()=>{
+        popup_modifier.classList.add('hidden');
+        window.location.href = 'adherents.php';
+    })
 
     if(success){
         setTimeout(() => {
