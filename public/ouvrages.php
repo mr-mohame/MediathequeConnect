@@ -9,6 +9,11 @@ if (!isset($_SESSION['username'])) {
 
 // connixion avec la base de donne 
 require_once __DIR__ . '/../config/database.php';
+// recuper les categories
+$categories =[];
+$sql = 'SELECT id, libelle FROM categories ORDER BY libelle';
+$stmt = $pdo->query($sql);
+$categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // prour stock error
 $error = '';
@@ -22,6 +27,7 @@ if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['ajouter'])){
 
 $titre = trim($_POST['titre'] ?? '');
 $auteur = trim($_POST['auteur'] ?? '');
+
 $isbn = trim($_POST['isbn'] ?? '');
 $annee_publication = trim($_POST['annee_publication'] ?? '');   
 $nomber_exemplaires = trim($_POST['nomber_exemplaires'] ?? ''); 
@@ -196,67 +202,96 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 <!-- ================================================================= -->
     <!-- popup ajouter -->
-<div id="formul_ajouter" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4">
 
-    <div class="bg-white w-full max-w-lg p-6 rounded-lg">
+<div id="formul_ajouter"
+    class="hidden fixed inset-0 z-50 bg-black/50
+           flex items-center justify-center
+           p-3 sm:p-5">
+
+    <div class="bg-white w-full max-w-lg
+                max-h-[90vh] overflow-y-auto
+                p-4 sm:p-6 rounded-lg">
 
         <h2 class="text-xl font-bold mb-5">
             Ajouter un ouvrage
         </h2>
 
         <form method="POST" action="ouvrages.php">
+
             <?php if ($error !== ''): ?>
-        <p class="text-red-600 text-sm mb-3">
-            <?= htmlspecialchars($error) ?>
-        </p>
-    <?php endif; ?>
+                <p class="text-red-600 text-sm mb-3">
+                    <?= htmlspecialchars($error) ?>
+                </p>
+            <?php endif; ?>
 
             <div class="mb-3">
                 <label class="block mb-1">Titre</label>
-                <input type="text" name="titre" 
+                <input type="text" name="titre"
                     class="w-full border rounded p-2">
             </div>
 
             <div class="mb-3">
                 <label class="block mb-1">Auteur</label>
-                <input type="text" name="auteur" 
+                <input type="text" name="auteur"
                     class="w-full border rounded p-2">
             </div>
 
             <div class="mb-3">
+                <label class="block mb-2">Catégories</label>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <?php foreach ($categories as $categorie): ?>
+                        <label class="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                name="categories[]"
+                                value="<?= $categorie['id'] ?>"
+                            >
+                            <span>
+                                <?= htmlspecialchars($categorie['libelle']) ?>
+                            </span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <div class="mb-3">
                 <label class="block mb-1">ISBN</label>
-                <input type="text" name="isbn" 
+                <input type="text" name="isbn"
                     class="w-full border rounded p-2">
             </div>
 
             <div class="mb-3">
                 <label class="block mb-1">Année de publication</label>
-                <input type="number" name="annee_publication" 
+                <input type="number" name="annee_publication"
                     class="w-full border rounded p-2">
             </div>
 
             <div class="mb-5">
                 <label class="block mb-1">Nombre d'exemplaires</label>
-                <input type="number" name="nomber_exemplaires" 
+                <input type="number" name="nomber_exemplaires"
                     class="w-full border rounded p-2">
             </div>
 
-            <div class="flex justify-end gap-2">
-                <button type="button"
-                    class="bg-gray-300 px-4 py-2 rounded" id="annuler">
+            <div class="flex flex-col-reverse sm:flex-row
+                        justify-end gap-2">
+
+                <button type="button" id="annuler"
+                    class="bg-gray-300 px-4 py-2 rounded w-full sm:w-auto">
                     Annuler
                 </button>
 
                 <button type="submit" name="ajouter"
-                    class="bg-blue-600 text-white px-4 py-2 rounded">
+                    class="bg-blue-600 text-white px-4 py-2 rounded w-full sm:w-auto">
                     Ajouter
                 </button>
+
             </div>
 
         </form>
-
     </div>
 </div>
+
 <!-- ================================================================= -->
 
 </main>
@@ -268,9 +303,9 @@ require_once __DIR__ . '/../includes/header.php';
     const popup = document.getElementById('formul_ajouter')
     const annuler = document.getElementById('annuler')
 
-    const btnajouter = document.getElementById('ajouter-ouvrage');
-    const popup = document.getElementById('formul_ajouter');
-    const btnannuler = document.getElementById('annuler');
+    // const btnajouter = document.getElementById('ajouter-ouvrage');
+    // const popup = document.getElementById('formul_ajouter');
+    // const btnannuler = document.getElementById('annuler');
 
     const btnmodifier = document.getElementById('btnModifier');
     const popup_modifier = document.getElementById('popup-modifier');
