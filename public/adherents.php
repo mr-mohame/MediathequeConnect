@@ -12,7 +12,7 @@ require_once __DIR__ .'/../config/database.php';
 
 $sql = 'SELECT * FROM adherents ORDER BY id';
 $stmt = $pdo->query($sql);
-$adherent = $stmt->fetchAll(PDO::FETCH_ASSOC);;
+$adherents = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // pour stock 
 $error_ajout='';
@@ -22,6 +22,20 @@ $error='';
 // recuperer les action d'id ajouter
 $action = $_GET['action'] ?? 'afficher';
 $id = $_GET['id'] ?? NULL;
+
+ // recuper les modification et check cest l;utilisateur click sur modifier or non
+        $adherent = null;
+        
+
+        if($action === 'modifier' && $id !== null){
+            $sql = 'SELECT * FROM adherents WHERE id = :id';
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                'id'=> $id
+            ]);
+
+            $adherent = $stmt->fetch(PDO::FETCH_ASSOC);
+        }
 
 // traitmenet Post (ajouter adherents)
 if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['ajouter'])){
@@ -63,7 +77,48 @@ if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['ajouter'])){
         $success = "adherent ajoute avec success";
     }else{
         $success = '';
-    }
+    }  
+
+}
+ // ================================================================
+    // traitment de post
+    if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier'])){
+        $id = $_POST['id'] ?? NULL;
+        $nom = $_POST['nom'] ?? NULL;
+        $prenom = $_POST['prenom'] ?? NULL;
+        $email = $_POST['email'] ?? NULL;
+        $telephone = $_POST['telephone'] ?? NULL;
+        $date_inscription = $_POST['date_inscription'] ?? NULL;
+        $statut = $_POST['statut'] ?? NULL;
+
+        if($id === '' || $nom === '' || $prenom === '' ||
+           $email === '' || $telephone === '' || $date_inscription === '' || $statut === ''){
+            $error = "Remplir les champ";
+           
+        }else if(filter_var($id, FILTER_VALIDATE_INT) === false || 
+                 filter_var($email, FILTER_VALIDATE_EMAIL) === false){
+                    $error = "valeurs invalide:";
+        }else{
+            $sql = 'UPDATE adherents SET 
+                   nom = :nom, prenom = :prenom, 
+                   email = :email, telephone = :telephone, 
+                   date_inscription = :date_inscription, 
+                   statut = :statut WHERE id = :id';
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                'nom' => $nom,
+                'prenom' => $prenom,
+                'email' => $email,
+                'telephone' => $telephone,
+                'date_inscription' => $date_inscription !== '' ? $date_inscription : null,
+                'statut' => $statut,
+                'id'=> $id
+
+            ]); 
+            header('Location: /adherents.php?success=modifier');
+            exit;    
+        }
+
 
     // ================================================================
     $search = trim($_GET['search'] ?? '');
@@ -141,14 +196,14 @@ require_once __DIR__ . '/../includes/header.php';
             </thead>
 
             <tbody class="divide-y divide-gray-200">
-                <?php foreach($adherent as $unAdherent): ?>
+                <?php foreach($adherents as $unAdherent): ?>
                     <tr class="hover:bg-gray-50">
                         <td class="px-4 py-3">
-                            <?= $unAdherent['id'] ?>
+                            <?= $unAdherent['id'] ?? '' ?>
                         </td>
 
                         <td class="px-4 py-3">
-                            <?= htmlspecialchars($unAdherent['nom']) ?>
+                            <?= htmlspecialchars($unAdherent['nom'] ?? '') ?>
                         </td>
 
 
@@ -344,6 +399,40 @@ require_once __DIR__ . '/../includes/header.php';
         </form>
     </div>
 </div>
+<!-- ================================================================= -->
+ <!-- popup pour la confirmation du suppression -->
+<div id="popup-supprimer"
+     class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+
+    <div class="w-full max-w-sm rounded-lg bg-white p-6">
+
+        <h2 class="text-center mb-3 text-lg font-semibold text-gray-800">
+            Confirmer la suppression
+        </h2>
+
+        <p class="text-center mb-6 text-sm text-gray-600">
+            Voulez-vous vraiment supprimer cet adherent ?
+            
+        </p>
+        <form method="POST" action="ouvrages.php">
+            <input type="hidden" name="id" value="<?=htmlspecialchars($id) ?>">
+
+        <div class="flex justify-center gap-30">
+
+            <button type="button" id="annuler-suppression"
+                    class="rounded-md border border-gray-300 px-4 py-2 text-sm">
+                Annuler
+            </button>
+
+            <button type="submit" name="confirmer" id="confirmer-suppression"
+                    class="rounded-md bg-red-600 px-4 py-2 text-sm text-white">
+                Confirmer
+            </button>
+
+        </div>
+        </form>
+    </div>
+</div>
 
 
 </main> 
@@ -363,10 +452,10 @@ require_once __DIR__ . '/../includes/header.php';
     const popup_modifier = document.getElementById('popup-modifier');
     const annuler_modifier = document.getElementById('annuler-modifier');
 
-    // const btnSupprime = document.getElementById('btnSupprime');
-    // const popup_supprimer = document.getElementById('popup-supprimer');
-    // const annuler_suppression = document.getElementById('annuler-suppression');
-    // const confirmer_suppression = document.getElementById('confirmer-suppression');
+    const btnSupprime = document.getElementById('btnSupprime');
+    const popup_supprimer = document.getElementById('popup-supprimer');
+    const annuler_suppression = document.getElementById('annuler-suppression');
+    const confirmer_suppression = document.getElementById('confirmer-suppression');
 
 
     // ===============================================
@@ -389,33 +478,33 @@ require_once __DIR__ . '/../includes/header.php';
    
     annuler_modifier.addEventListener('click', ()=>{
         popup_modifier.classList.add('hidden');
-        window.location.href = 'adherents.php';
+        window.location.href = '/adherents.php';
     })
 
     if(success){
         setTimeout(() => {
             success.style.display = 'none';
-            window.location.href = 'adherents.php';
+            window.location.href = '/adherents.php';
         }, 1000);
     }
 
-    // if(success_supprime){
-    //     setTimeout(() => {
-    //         success_supprime.style.display = 'none';
-    //         window.location.href = 'adherents.php'
-    //     }, 1000);
-    // }
+    if(success_supprime){
+        setTimeout(() => {
+            success_supprime.style.display = 'none';
+            window.location.href = '/adherents.php'
+        }, 1000);
+    }
 
-    // // =====================================================
-    // if(window.location.search.includes('action=supprimer')){
-    //     popup_supprimer.classList.remove('hidden');
-    // }
+    // =====================================================
+    if(window.location.search.includes('action=supprimer')){
+        popup_supprimer.classList.remove('hidden');
+    }
 
-    // annuler_suppression.addEventListener('click', ()=>{
-    //     popup_supprimer.classList.add('hidden');
-    //     window.location.href = 'adherents.php';
+    annuler_suppression.addEventListener('click', ()=>{
+        popup_supprimer.classList.add('hidden');
+        window.location.href = '/adherents.php';
 
-    // });
+    });
 
 
     
