@@ -23,3 +23,35 @@ VALUES
 (18, 'Cent ans de solitude', 'Gabriel García Márquez', '9782020238113', 1967, 15),
 (19, 'Le Nom de la rose', 'Umberto Eco', '9782253033134', 1980, 10),
 (20, 'Clean Code', 'Robert C. Martin', '9780132350884', 2008, 17);
+
+
+INSERT INTO categories (libelle, description)
+VALUES
+('Roman', 'Romans et récits'),
+('Littérature française', 'Œuvres littéraires françaises'),
+('Littérature étrangère', 'Œuvres littéraires internationales'),
+('Théâtre', 'Pièces de théâtre'),
+('Informatique', 'Programmation et technologies'),
+('Littérature marocaine', 'Œuvres des auteurs marocains'),
+('Philosophie', 'Pensée et réflexion philosophique');
+
+INSERT INTO ouvrage_categorie (id_ouvrage, id_categorie)
+VALUES
+(4, 1), (4, 6),
+(5, 1), (5, 6),
+(6, 1), (6, 3),
+(7, 1), (7, 2),
+(8, 1), (8, 2),
+(9, 1), (9, 3),
+(10, 1), (10, 3),
+(11, 1), (11, 2),
+(12, 4), (12, 2),
+(13, 1), (13, 2), (13, 7),
+(14, 1), (14, 2),
+(15, 1), (15, 2),
+(16, 1), (16, 3),
+(17, 1), (17, 3), (17, 7),
+(18, 1), (18, 3),
+(19, 1), (19, 3),
+(20, 5),
+(33, 6);
