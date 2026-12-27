@@ -29,15 +29,20 @@ $auteur = trim($_POST['auteur'] ?? '');
 $isbn = trim($_POST['isbn'] ?? '');
 $annee_publication = trim($_POST['annee_publication'] ?? '');   
 $nomber_exemplaires = trim($_POST['nomber_exemplaires'] ?? ''); 
-if($titre=== '' || $auteur=== ''|| 
-   $isbn=== ''|| $annee_publication=== ''|| 
-   $nomber_exemplaires==='' || empty($_POST['categories'])){
 
-    $error_ajout = 'remplair tous les champs';
+// verificatio de type
+if(!is_string($titre) || !is_string($auteur) ||
+   !is_string($isbn) || !is_string($annee_publication) ||
+   !is_string($nomber_exemplaires) || !is_array($categories_selectionnees))
+{
+
+    $error_ajout = 'donnes invalide';
 
 }else if(filter_var($annee_publication, FILTER_VALIDATE_INT) !== false && 
    filter_var($nomber_exemplaires, FILTER_VALIDATE_INT) !== false && 
-            (int)$annee_publication < 0 || (int)$nomber_exemplaires < 0){
+            (int)$annee_publication < 0 || (int)$nomber_exemplaires < 0)
+{
+
     $error_ajout = "Année ou nombre d'exemplaires invalide.";
 }else{
     // commencer une transaction pour executer plusieurs operations sql ensemble
@@ -127,11 +132,16 @@ if($_SERVER['REQUEST_METHOD']=== 'POST' && isset($_POST['modifier'])){
                         'id' => $id
                     ]);
 
-                    header('Location: ouvrages.php');
+                    header('Location: ouvrages.php?success_modifier=modifier');
                     exit;
        }
 
 
+}
+if (isset($_GET['success_modifier']) && $_GET['success_modifier'] === 'modifier') {
+    $success_modifier = "ouvrage modifier avec succes.";
+} else {
+    $success_modifier = '';
 }
 
 // recuper l'ouvrage à modifier et check cest l'utilisateur click sur modifier or no 
@@ -151,22 +161,43 @@ if ($action === 'modifier' && $id !== null) {
 }
 // =========================================================================
 // 
-if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])){
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
     $id = $_POST['id'] ?? null;
-    if(filter_var($id, FILTER_VALIDATE_INT) !== false){
-    $sql = 'DELETE FROM ouvrages WHERE id = :id';
-     $stmt = $pdo->prepare($sql);
-     $stmt->execute(['id'=> $id]);
+    if (
+        filter_var($id, FILTER_VALIDATE_INT) === false ||
+        (int)$id <= 0
+    ) {
+        $error = "identifiant invalide.";
 
+    } else {
+        $sql = 'SELECT COUNT(*) FROM prets WHERE id_ouvrages = :id';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            'id' => (int)$id
+        ]);
+
+        $nombre_prets = (int)$stmt->fetchColumn();
+
+        if ($nombre_prets > 0) {
+
+            $error = "impossible de supprimer cet ouvrage";
+
+        } else {
+            $sql = 'DELETE FROM ouvrages WHERE id = :id';
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([
+                'id' => (int)$id
+            ]);
+            header('Location: ouvrages.php?success_supprime=confirmer');
+            exit;
+        }
     }
-    
-     header('Location: ouvrages.php?success_supprime=confirmer');
-     exit;
 }
-// msg de succes
-if(isset($_GET['success_supprime']) && $_GET['success_supprime'] === 'confirmer'){
-    $success_supprime = "ouvrage supprime avec succes";
-}else{
+
+// Message de succès
+if (isset($_GET['success_supprime']) && $_GET['success_supprime'] === 'confirmer') {
+    $success_supprime = "ouvrage supprimé avec succes.";
+} else {
     $success_supprime = '';
 }
 
@@ -214,6 +245,17 @@ require_once __DIR__ . '/../includes/header.php';
         <?= htmlspecialchars($success_supprime) ?>
     </p>
 <?php endif; ?>   
+<?php if ($error !== ''): ?>
+        <p id="error" class="text-center text-red-600 text-sm mb-3">
+            <?= htmlspecialchars($error) ?>
+        </p>
+    <?php endif; ?>
+    <!--  -->
+    <?php if ($success_modifier !== ''): ?>
+        <p id="success_modifier" class="text-center mb-4 p-3 bg-green-700 text-white rounded-lg">
+            <?= htmlspecialchars($success_modifier) ?>
+        </p>
+    <?php endif; ?>
 
   <div class="flex justify-between itemrs-center mb-6">
     <h1 class="text-2xl font-bold text-gray-800 ">
@@ -242,11 +284,7 @@ require_once __DIR__ . '/../includes/header.php';
     </form>
 <!-- ================================================================= -->
     <!-- tableau -->
-     <?php if ($error !== ''): ?>
-        <p class="text-center text-red-600 text-sm mb-3">
-            <?= htmlspecialchars($error) ?>
-        </p>
-    <?php endif; ?>
+     
     <div class="w-full overflow-x-auto rounded-lg shadow bg-white">
 
         <table class="w-full min-w-[700px] text-sm text-left">
@@ -514,6 +552,12 @@ require_once __DIR__ . '/../includes/header.php';
 
     const success = document.getElementById('success');
     const success_supprime = document.getElementById('success_supprime');
+    const error = document.getElementById('error');
+    const success_modifier = document.getElementById('success_modifier');
+
+    
+
+    
 
     const btnmodifier = document.getElementById('btnModifier');
     const popup_modifier = document.getElementById('popup-modifier');
@@ -561,6 +605,23 @@ require_once __DIR__ . '/../includes/header.php';
             window.location.href = 'ouvrages.php'
         }, 1000);
     }
+    
+    if(error){
+        setTimeout(() => {
+            error.style.display = 'none';
+            window.location.href = 'ouvrages.php'
+        }, 1000);
+    }
+
+    if(success_modifier){
+        setTimeout(() => {
+            success_modifier.style.display = 'none';
+            window.location.href = 'ouvrages.php'
+        }, 1000);
+    }
+
+    
+
 
     // =====================================================
     if(window.location.search.includes('action=supprimer')){

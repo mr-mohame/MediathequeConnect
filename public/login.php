@@ -25,6 +25,8 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
     // verification les trois champs doivent eter remplir (username OR email + password)
     if($username === '' || $password === ''){
         $error = "Veuillez remplir les champs.";
+    }elseif (strlen($username) > 255 || strlen($password) > 72) {
+    $error = "Identifiants incorrects.";
     }else{
         // 5. Préparer la requête SQL pour rechercher l'utilisateur en toute sécurité.
         // On utilise des paramètres pour envoyer les valeurs séparément de la requête.
