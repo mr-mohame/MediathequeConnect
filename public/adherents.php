@@ -8,36 +8,39 @@ if(!isset($_SESSION['username'])){
 
 // connixuion avec database
 require_once __DIR__ .'/../config/database.php';
-// recuperer les adherents
-
-$sql = 'SELECT * FROM adherents ORDER BY id';
-$stmt = $pdo->query($sql);
-$adherents = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
+$success = '';
+$success_supprime = '';
 // pour stock 
 $error_ajout='';
 $error=''; 
-// $adherent =[];
+
+$adherent = null;
+$adherents = [];
 
 // recuperer les action d'id ajouter
 $action = $_GET['action'] ?? 'afficher';
 $id = $_GET['id'] ?? NULL;
 
- // recuper les modification et check cest l;utilisateur click sur modifier or non
-        $adherent = null;
-        
+// msg success
+if (($_GET['success'] ?? '') === 'ajout') {
+    $success = 'Adherent ajouté avec succès.';
+}else if (($_GET['success'] ?? '') === 'modifier') {
+    $success_supprime = 'Adherent modifier avec succes.';
+}
 
-        if($action === 'modifier' && $id !== null){
-            $sql = 'SELECT * FROM adherents WHERE id = :id';
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute([
-                'id'=> $id
-            ]);
+if (($_GET['success_supprime'] ?? '') === 'confirmer') {
+    $success_supprime = 'Adhérent supprimé avec succès.';
+}
 
-            $adherent = $stmt->fetch(PDO::FETCH_ASSOC);
-        }
+if (($_GET['erreur'] ?? '') === 'adherent_utilise') {
+    $error = 'impossible de supprimer cet adherent';
+} elseif (($_GET['erreur'] ?? '') === 'suppression') {
+    $error = 'identifiant invalide.';
+}
 
+// ====================================================
 // traitmenet Post (ajouter adherents)
+
 if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['ajouter'])){
   
     $nom = trim($_POST['nom'] ?? '');
@@ -46,12 +49,18 @@ if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['ajouter'])){
     $telephone = trim($_POST['telephone'] ?? '');
     $date_inscription = trim($_POST['date_inscription'] ?? '');
     $statut = trim($_POST['statut'] ?? '');
+
     if($nom === '' || $prenom==='' || $email===''||
        $telephone === '' || $statut === ''){
+
         $error_ajout = 'remplire tous les champs';
+
     }else if(!filter_var($email, FILTER_VALIDATE_EMAIL)){
+
         $error_ajout = 'adresse email invalide.';
+
     }else{
+
         // ajouter un adherent dans le tableau d'adherents
         $sql = 'INSERT INTO adherents
         (nom, prenom, email, telephone, date_inscription, statut)
@@ -59,6 +68,7 @@ if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['ajouter'])){
         (:nom, :prenom, :email, :telephone, :date_inscription, :statut)';
 
         $stmt = $pdo->prepare($sql);
+
         $stmt->execute([
             'nom' => $nom,
             'prenom' => $prenom,
@@ -68,43 +78,44 @@ if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['ajouter'])){
             'statut' => $statut
 
         ]);
+
         header('Location: /adherents.php?success=ajout');
         exit;
 
     }
-    // msg de succes
-    if(isset($_GET['success']) && $_GET['success'] === 'ajout'){
-        $success = "adherent ajoute avec success";
-    }else{
-        $success = '';
-    }  
-
 }
  // ================================================================
-    // traitment de post
-    if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier'])){
-        $id = $_POST['id'] ?? NULL;
-        $nom = $_POST['nom'] ?? NULL;
-        $prenom = $_POST['prenom'] ?? NULL;
-        $email = $_POST['email'] ?? NULL;
-        $telephone = $_POST['telephone'] ?? NULL;
-        $date_inscription = $_POST['date_inscription'] ?? NULL;
-        $statut = $_POST['statut'] ?? NULL;
+    // traitment de post modifier adherent
 
-        if($id === '' || $nom === '' || $prenom === '' ||
-           $email === '' || $telephone === '' || $date_inscription === '' || $statut === ''){
-            $error = "Remplir les champ";
+if($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['modifier'])){
+
+    $id = $_POST['id'] ?? '';
+    $nom = trim($_POST['nom'] ?? '');
+    $prenom = trim($_POST['prenom'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $telephone = trim($_POST['telephone'] ?? '');
+    $date_inscription = trim($_POST['date_inscription'] ?? '');
+    $statut = trim($_POST['statut'] ?? '');
+
+    if($id === '' || $nom === '' || $prenom === '' ||
+       $email === '' || $telephone === '' || $statut === ''){
+
+        $error = "Remplir les champ";
            
         }else if(filter_var($id, FILTER_VALIDATE_INT) === false || 
                  filter_var($email, FILTER_VALIDATE_EMAIL) === false){
-                    $error = "valeurs invalide:";
+
+                    $error = "valeurs invalides:";
         }else{
+
             $sql = 'UPDATE adherents SET 
                    nom = :nom, prenom = :prenom, 
                    email = :email, telephone = :telephone, 
                    date_inscription = :date_inscription, 
                    statut = :statut WHERE id = :id';
+
             $stmt = $pdo->prepare($sql);
+
             $stmt->execute([
                 'nom' => $nom,
                 'prenom' => $prenom,
@@ -119,34 +130,129 @@ if($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['ajouter'])){
             exit;    
         }
 
-
-    // ================================================================
-    $search = trim($_GET['search'] ?? '');
-
-    if($search === ''){
-        $sql = 'SELECT * FROM adherents ORDER BY id';
-        $stmt = $pdo->query($sql);
-    }else{
-        $sql = "SELECT * FROM adherents WHERE nom ILIKE :search OR prenom ILIKE :search OR email ILIKE :search OR telephone ILIKE :search ORDER BY id ASC";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([
-            'search' => '%' . $search . "%"
-        ]);
-    }
-
-     $adherent = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    if(count($adherent) === 0 && $search !== ''){
-        $error = "aucun adherent trouve";
-    }
-
-
 }
+
+// ==============================================================
+ // traitment de post supprime adherent
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirmer'])) {
+
+    $id = $_POST['id'] ?? '';
+
+    if (filter_var($id, FILTER_VALIDATE_INT) === false) {
+
+        header('Location: /adherents.php?erreur=suppression');
+        exit;
+
+    } else {
+
+        // verifier si ladherent possede des prets
+        $sql = 'SELECT COUNT(*) FROM prets WHERE id_adherents = :id';
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute(['id' => $id]);
+
+        $nombre_prets = $stmt->fetchColumn();
+
+        if ($nombre_prets > 0) {
+
+            header('Location: /adherents.php?erreur=adherent_utilise');
+            exit;
+
+        } else {
+
+            // spr ladhdrent
+            $sql = 'DELETE FROM adherents WHERE id = :id';
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute(['id' => $id]);
+
+            header('Location: /adherents.php?success_supprime=confirmer');
+            exit;
+        }
+    }
+}
+
+// ====================================================
+// recuper les adherents a modifier et check cest lutilisateur click sur le btn modifier or no
+
+if($action === 'modifier' && $id !== null){
+
+    $sql = 'SELECT * FROM adherents WHERE id = :id';
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        'id'=>$id
+    ]);
+
+    $adherent = $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+// ================================================================
+//  recherche et recuperation des adherents
+    
+$search = trim($_GET['search'] ?? '');
+
+if($search === ''){
+
+    $sql = 'SELECT * FROM adherents ORDER BY id';
+
+    $stmt = $pdo->query($sql);
+
+}else{
+
+    $sql = "SELECT * FROM adherents 
+            WHERE nom ILIKE :search 
+            OR prenom ILIKE :search 
+            OR email ILIKE :search 
+            OR telephone ILIKE :search 
+            ORDER BY id ASC";
+
+    $stmt = $pdo->prepare($sql);
+
+    $stmt->execute([
+        'search' => '%' . $search . "%"
+    ]);
+}
+// recuper les adherent trouve
+
+$adherents = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// verifier cest aucun adherent 
+if(count($adherents) === 0 && $search !== ''){
+    $error = "aucun adherent trouve";
+}
+
 require_once __DIR__ . '/../includes/header.php';
 
 ?>
 
 <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- afficher le msg succes d'ajouter  -->
+
+ <?php if($success !== ''): ?>
+    <p id="success" class="text-center mb-4 p-3 bg-green-700 text-white rounded-lg">
+        <?= htmlspecialchars($success) ?>
+    </p>
+<?php endif; ?> 
+<!-- afficher le msg succes deu suppression  -->
+
+ <?php if($success_supprime !== ''): ?>
+    <p id="success_supprime" class="text-center mb-4 p-3 bg-green-700 text-white rounded-lg">
+        <?= htmlspecialchars($success_supprime) ?>
+    </p>
+<?php endif; ?> 
+
+
+
+<!--  -->
+<?php if ($error !== ''): ?>
+    <p class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
+        <?= htmlspecialchars($error) ?>
+    </p>
+<?php endif; ?>
+
     <!-- btn ajouter  -->
        <div class="flex justify-between itemrs-center mb-6">
     <h1 class="text-2xl font-bold text-gray-800 ">
@@ -234,7 +340,7 @@ require_once __DIR__ . '/../includes/header.php';
                         
                         <!--  -->
                         <td>
-                            <a href="adherents.php?action=modifier&id=<?=$unAdherent['id']?>"
+                            <a href="adherents.php?action=modifier&id=<?= $unAdherent['id'] ?>"
                             class="text-blue-500 px-3 py-1" id="btnModifier"> Modifier
                             </a>
 
@@ -414,8 +520,8 @@ require_once __DIR__ . '/../includes/header.php';
             Voulez-vous vraiment supprimer cet adherent ?
             
         </p>
-        <form method="POST" action="ouvrages.php">
-            <input type="hidden" name="id" value="<?=htmlspecialchars($id) ?>">
+        <form method="POST" action="/adherents.php">
+            <input type="hidden" name="id" value="<?= htmlspecialchars((string)($id ?? '')) ?>">
 
         <div class="flex justify-center gap-30">
 
