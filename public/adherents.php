@@ -236,6 +236,7 @@ require_once __DIR__ . '/../includes/header.php';
         <?= htmlspecialchars($success) ?>
     </p>
 <?php endif; ?> 
+
 <!-- afficher le msg succes deu suppression  -->
 
  <?php if($success_supprime !== ''): ?>
@@ -244,11 +245,9 @@ require_once __DIR__ . '/../includes/header.php';
     </p>
 <?php endif; ?> 
 
-
-
 <!--  -->
 <?php if ($error !== ''): ?>
-    <p class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
+    <p id="error" class="text-center mb-4 p-3 bg-red-100 text-red-700 rounded-lg">
         <?= htmlspecialchars($error) ?>
     </p>
 <?php endif; ?>
@@ -553,6 +552,7 @@ require_once __DIR__ . '/../includes/header.php';
 
     const success = document.getElementById('success');
     const success_supprime = document.getElementById('success_supprime');
+    const error = document.getElementById('error');
 
     const btnmodifier = document.getElementById('btnModifier');
     const popup_modifier = document.getElementById('popup-modifier');
@@ -600,6 +600,14 @@ require_once __DIR__ . '/../includes/header.php';
             window.location.href = '/adherents.php'
         }, 1000);
     }
+
+    if(error){
+        setTimeout(() => {
+            error.style.display = 'none';
+            window.location.href = '/adherents.php'
+        }, 1000);
+    }
+
 
     // =====================================================
     if(window.location.search.includes('action=supprimer')){
