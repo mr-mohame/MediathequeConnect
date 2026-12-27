@@ -3,9 +3,40 @@ VALUES ('admin', 'admin@gmail.com', '$2y$10$bxJtg3mj9I2Kctxjx29b4u/q9qJyD9B9QP3N
 
 INSERT INTO adherents (nom, prenom, email, telephone, date_inscription, statut)
 VALUES
-('Alami', 'Mohamed', 'mohamed.test1@example.com', '0600000001', CURRENT_DATE, 'actif'),
 ('Karimi', 'Youssef', 'youssef.test2@example.com', '0600000002', CURRENT_DATE, 'actif'),
-('Bennani', 'Sara', 'sara.test3@example.com', '0600000003', CURRENT_DATE, 'actif');
+('Bennani', 'Sara', 'sara.test3@example.com', '0600000003', CURRENT_DATE, 'actif'),
+('mohamed', 'amine', 'mohamed.amine@gmail.com', '0600000004', CURRENT_DATE, 'Actif'),
+('ahmed', 'Kamal', 'kamal.ahmed@gmail.fr', '0600000005', CURRENT_DATE, 'Inactif'),
+('Amina', 'Idrissi', 'amine.idrissi@hotmail.com', '0600000006', CURRENT_DATE, 'Inactif'),
+('Alami', 'Mohamed', 'mohamed.test1@example.com', '0600000001', CURRENT_DATE, 'Actif'),
+('Idrissi', 'Fatima', 'adherent0042@example.invalid', '0600000007', CURRENT_DATE, 'Actif'),
+('Ziani', 'Hamza', 'adherent0043@example.invalid', '0600000008', CURRENT_DATE, 'Actif'),
+('Tazi', 'Salma', 'adherent0044@example.invalid', '0600000009', CURRENT_DATE, 'Actif'),
+('Lamrani', 'Sofia', 'adherent0045@example.invalid', '0600000010', CURRENT_DATE, 'Actif'),
+('Berrada', 'Samir', 'adherent0046@example.invalid', '0600000011', CURRENT_DATE, 'Actif'),
+('Naciri', 'Omar', 'adherent0047@example.invalid', '0600000012', CURRENT_DATE, 'Actif'),
+('Mansouri', 'Mehdi', 'adherent0048@example.invalid', '0600000013', CURRENT_DATE, 'Actif'),
+('Karimi', 'Hiba', 'adherent0049@example.invalid', '0600000014', CURRENT_DATE, 'Actif'),
+('Fadili', 'Brahim', 'adherent0050@example.invalid', '0600000015', CURRENT_DATE, 'Inactif'),
+('Idrissi', 'Mohamed', 'adherent0051@example.invalid', '0600000016', CURRENT_DATE, 'Actif'),
+('Ziani', 'Adam', 'adherent0052@example.invalid', '0600000017', CURRENT_DATE, 'Actif'),
+('Tazi', 'Maryam', 'adherent0053@example.invalid', '0600000018', CURRENT_DATE, 'Actif'),
+('Lamrani', 'Hassan', 'adherent0054@example.invalid', '0600000019', CURRENT_DATE, 'Actif'),
+('Berrada', 'Meryem', 'adherent0055@example.invalid', '0600000020', CURRENT_DATE, 'Actif'),
+('Naciri', 'Anas', 'adherent0056@example.invalid', '0600000021', CURRENT_DATE, 'Actif'),
+('Mansouri', 'Imane', 'adherent0057@example.invalid', '0600000022', CURRENT_DATE, 'Actif'),
+('Karimi', 'Rachid', 'adherent0058@example.invalid', '0600000023', CURRENT_DATE, 'Actif'),
+('Fadili', 'Fatima', 'adherent0059@example.invalid', '0600000024', CURRENT_DATE, 'Actif'),
+('Alaoui', 'Hamza', 'adherent0060@example.invalid', '0600000025', CURRENT_DATE, 'Inactif'),
+('Tahiri', 'Salma', 'adherent0061@example.invalid', '0600000026', CURRENT_DATE, 'Actif'),
+('Fassi', 'Sofia', 'adherent0062@example.invalid', '0600000027', CURRENT_DATE, 'Actif'),
+('Belhaj', 'Samir', 'adherent0063@example.invalid', '0600000028', CURRENT_DATE, 'Actif'),
+('Amrani', 'Omar', 'Omar@gmail.com', '0600000029', CURRENT_DATE, 'Actif'),
+('Saidi', 'Sara', 'Sara@gmail.com', '0600000030', CURRENT_DATE, 'Actif'),
+('Lahlou', 'Lina', 'Lina@gmail.com', '0600000031', CURRENT_DATE, 'Actif'),
+('Alami', 'Karim', 'Karim@gmail.com', '0600000032', CURRENT_DATE, 'Actif');
+
+
 
 INSERT INTO ouvrages(id, titre, auteur, isbn, annee_publication, nomber_exemplaires)
 VALUES

@@ -16,6 +16,12 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? ''; 
 
+    // verifie que les deux valeur est des chaine
+    if(!is_string($username) || !is_string($password)){
+        $error = "donnees invalides";
+    }else{
+
+     $username = trim($username);
     // verification les trois champs doivent eter remplir (username OR email + password)
     if($username === '' || $password === ''){
         $error = "Veuillez remplir les champs.";
@@ -49,6 +55,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
             // pour la securite on reste vague : on ne precise pa si le password ou nom d'utilisateur ou email 
             $error = "Identifiants incorrects.";
         }
+    }
     }
 }
 ?>
